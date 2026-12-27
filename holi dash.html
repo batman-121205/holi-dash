@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HOLI DASH</title>
+
+    <link rel="stylesheet" href="holi_dash.css">
+</head>
+
+<body>
+
+    <div class="game-container">
+
+        <header>
+            <h1>HOLI DASH</h1>
+            <p>The Ultimate Colour Battle!</p>
+        </header>
+
+        <!-- Game information -->
+        <section class="game-info">
+
+            <div class="info-box">
+                <h3>TIME LEFT</h3>
+                <p id="timer">90</p>
+            </div>
+
+            <div class="info-box">
+                <h3>SCORE</h3>
+                <p id="score">0</p>
+            </div>
+
+            <div class="info-box">
+                <h3>OPPONENTS</h3>
+                <p id="opponents">3</p>
+            </div>
+
+        </section>
+
+        <!-- Player health -->
+        <section class="health-section">
+            <h3>YOUR HEALTH</h3>
+
+            <div class="health-background">
+                <div id="healthBar"></div>
+            </div>
+
+            <p id="healthText">100%</p>
+        </section>
+
+        <!-- Game arena -->
+        <main>
+            <canvas id="gameCanvas" width="900" height="550">
+                Your browser does not support HTML Canvas.
+            </canvas>
+        </main>
+
+        <!-- Game buttons -->
+        <section class="game-controls">
+
+            <button id="startButton">START GAME</button>
+
+            <button id="restartButton">RESTART</button>
+
+        </section>
+
+        <!-- Instructions -->
+        <section class="instructions">
+
+            <h3>HOW TO PLAY</h3>
+
+            <p>W A S D / Arrow Keys : Move and Face Direction</p>
+            <p>L : Throw Silver Gulal</p>
+            <p>P : Throw Golden Gulal</p>
+
+        </section>
+
+        <footer>
+            <p>Celebrate Holi. Dodge. Throw. Survive!</p>
+        </footer>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
