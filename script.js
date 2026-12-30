@@ -1,10 +1,13 @@
 
 // ==========================================
 // HOLI DASH - THE ULTIMATE COLOUR BATTLE
-// Complete JavaScript - Phase 8
+// Complete JavaScript
 // ==========================================
 
+
 // 1. HTML ELEMENTS
+
+const opponentSelect = document.getElementById("opponentSelect");
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -16,21 +19,27 @@ const healthText = document.getElementById("healthText");
 
 const startButton = document.getElementById("startButton");
 const restartButton = document.getElementById("restartButton");
+const pauseButton = document.getElementById("pauseButton");
+
+const landingScreen = document.getElementById("landingScreen");
+const gameScreen = document.getElementById("gameScreen");
+
 
 // 2. GAME SETTINGS
+
 const canvasWidth = canvas.width;
 const canvasHeight = canvas.height;
 
 const playerSpeed = 3.5;
 const enemySpeed = 1.2;
 
-const enemyCount = 2;
-
 const projectileSpeed = 7;
 const playerShootCooldown = 300;
 const enemyShootCooldown = 1200;
 
+
 // 3. GAME VARIABLES
+
 let gameRunning = false;
 let gameOver = false;
 
@@ -42,7 +51,9 @@ let animationId = null;
 let lastFrameTime = 0;
 let timerAccumulator = 0;
 
+
 // 4. PLAYER
+
 let player = {
     x: canvasWidth / 2,
     y: canvasHeight / 2,
@@ -51,18 +62,21 @@ let player = {
     color: "#e53935"
 };
 
+
 // 5. ARRAYS
+
 let enemies = [];
 let projectiles = [];
 let enemyProjectiles = [];
-
-// Gulal splash particles
 let splashParticles = [];
 
+
 // 6. KEYBOARD CONTROLS
+
 const keys = {};
 
 document.addEventListener("keydown", function(event) {
+
     const key = event.key.toLowerCase();
 
     if (
@@ -86,27 +100,39 @@ document.addEventListener("keydown", function(event) {
     if (key === "p") {
         throwGulal("gold");
     }
+
 });
 
 document.addEventListener("keyup", function(event) {
     keys[event.key.toLowerCase()] = false;
 });
 
+
 // 7. SHOOTING COOLDOWNS
+
 let lastSilverShot = 0;
 let lastGoldShot = 0;
 
+
 // 8. CREATE ENEMIES
+
 function createEnemies() {
+
     enemies = [];
+
+    const enemyCount = Number(opponentSelect.value);
 
     const enemyColors = [
         "#9c27b0",
         "#4caf50",
-        "#2196f3"
+        "#2196f3",
+        "#ff9800",
+        "#e91e63",
+        "#795548"
     ];
 
     for (let i = 0; i < enemyCount; i++) {
+
         let x;
         let y;
 
@@ -130,11 +156,16 @@ function createEnemies() {
             lastShot: 0,
             shotColor: "silver"
         });
+
     }
+
 }
 
+
 // 9. RESET GAME
+
 function resetGame() {
+
     player.x = canvasWidth / 2;
     player.y = canvasHeight / 2;
     player.angle = 0;
@@ -156,35 +187,116 @@ function resetGame() {
     gameOver = false;
 
     createEnemies();
+
     updateHUD();
     drawGame();
+
 }
 
+
 // 10. START GAME
+
 function startGame() {
+
     if (animationId !== null) {
         cancelAnimationFrame(animationId);
         animationId = null;
     }
 
+    landingScreen.hidden = true;
+    gameScreen.hidden = false;
+
     gameRunning = true;
     gameOver = false;
+
+    pauseButton.textContent = "Ⅱ PAUSE GAME";
+    pauseButton.disabled = false;
 
     resetGame();
 
     animationId = requestAnimationFrame(gameLoop);
+
 }
 
+
 // 11. RESTART GAME
+
 function restartGame() {
     startGame();
 }
 
+
+// 12. PAUSE / RESUME GAME
+
+function togglePauseGame() {
+
+    if (gameOver) return;
+
+    if (gameRunning) {
+
+        // PAUSE GAME
+
+        gameRunning = false;
+
+        if (animationId !== null) {
+            cancelAnimationFrame(animationId);
+            animationId = null;
+        }
+
+        // Clear all currently pressed keys
+        Object.keys(keys).forEach(key => {
+            keys[key] = false;
+        });
+
+        pauseButton.textContent = "▶ RESUME GAME";
+
+        // Draw paused screen
+        drawGame();
+
+        ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "bold 64px Arial";
+
+        ctx.fillText(
+            "PAUSED",
+            canvasWidth / 2,
+            canvasHeight / 2
+        );
+
+    } else {
+
+        // RESUME GAME
+
+        gameRunning = true;
+
+        pauseButton.textContent = "Ⅱ PAUSE GAME";
+
+        lastFrameTime = 0;
+
+        animationId = requestAnimationFrame(gameLoop);
+
+    }
+
+}
+
+
+// 13. BUTTON EVENT LISTENERS
+
 startButton.addEventListener("click", startGame);
+
 restartButton.addEventListener("click", restartGame);
 
-// 12. UPDATE HUD
+pauseButton.addEventListener("click", togglePauseGame);
+
+
+// 14. UPDATE HUD
+
 function updateHUD() {
+
     timerElement.textContent = gameTime;
     scoreElement.textContent = score;
     opponentsElement.textContent = enemies.length;
@@ -197,10 +309,14 @@ function updateHUD() {
     } else {
         healthBar.style.backgroundColor = "#4caf50";
     }
+
 }
 
-// 13. PLAYER MOVEMENT
+
+// 15. PLAYER MOVEMENT
+
 function movePlayer() {
+
     let dx = 0;
     let dy = 0;
 
@@ -210,6 +326,7 @@ function movePlayer() {
     if (keys["d"] || keys["arrowright"]) dx += 1;
 
     if (dx !== 0 || dy !== 0) {
+
         const magnitude = Math.hypot(dx, dy);
 
         dx /= magnitude;
@@ -219,6 +336,7 @@ function movePlayer() {
         player.y += dy * playerSpeed;
 
         player.angle = Math.atan2(dy, dx);
+
     }
 
     player.x = Math.max(
@@ -230,10 +348,14 @@ function movePlayer() {
         player.radius,
         Math.min(canvasHeight - player.radius, player.y)
     );
+
 }
 
-// 14. CHARACTER HAND POSITION
+
+// 16. CHARACTER HAND POSITION
+
 function getWorldHandPosition(x, y, angle, color) {
+
     const localX = color === "silver" ? -20 : 20;
     const localY = 8;
 
@@ -247,18 +369,28 @@ function getWorldHandPosition(x, y, angle, color) {
         x: worldX,
         y: worldY
     };
+
 }
 
-// 15. THROW PLAYER GULAL
+
+// 17. THROW PLAYER GULAL
+
 function throwGulal(color) {
+
     const now = Date.now();
 
     if (color === "silver") {
+
         if (now - lastSilverShot < playerShootCooldown) return;
+
         lastSilverShot = now;
+
     } else {
+
         if (now - lastGoldShot < playerShootCooldown) return;
+
         lastGoldShot = now;
+
     }
 
     const hand = getWorldHandPosition(
@@ -269,17 +401,25 @@ function throwGulal(color) {
     );
 
     projectiles.push({
+
         x: hand.x,
         y: hand.y,
+
         vx: Math.cos(player.angle) * projectileSpeed,
         vy: Math.sin(player.angle) * projectileSpeed,
+
         color: color,
         radius: 7
+
     });
+
 }
 
-// 16. ENEMY SHOOTING
+
+// 18. ENEMY SHOOTING
+
 function enemyThrowGulal(enemy) {
+
     const now = Date.now();
 
     if (now - enemy.lastShot < enemyShootCooldown) return;
@@ -294,7 +434,9 @@ function enemyThrowGulal(enemy) {
     enemy.angle = angle;
 
     const color = enemy.shotColor;
-    enemy.shotColor = color === "silver" ? "gold" : "silver";
+
+    enemy.shotColor =
+        color === "silver" ? "gold" : "silver";
 
     const hand = getWorldHandPosition(
         enemy.x,
@@ -304,18 +446,27 @@ function enemyThrowGulal(enemy) {
     );
 
     enemyProjectiles.push({
+
         x: hand.x,
         y: hand.y,
+
         vx: Math.cos(angle) * projectileSpeed,
         vy: Math.sin(angle) * projectileSpeed,
+
         color: color,
         radius: 7
+
     });
+
 }
 
-// 17. UPDATE PLAYER PROJECTILES
+
+// 19. UPDATE PLAYER PROJECTILES
+
 function updateProjectiles() {
+
     for (let i = projectiles.length - 1; i >= 0; i--) {
+
         const p = projectiles[i];
 
         p.x += p.vx;
@@ -329,12 +480,18 @@ function updateProjectiles() {
         ) {
             projectiles.splice(i, 1);
         }
+
     }
+
 }
 
-// 18. UPDATE ENEMY PROJECTILES
+
+// 20. UPDATE ENEMY PROJECTILES
+
 function updateEnemyProjectiles() {
+
     for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
+
         const p = enemyProjectiles[i];
 
         p.x += p.vx;
@@ -348,34 +505,50 @@ function updateEnemyProjectiles() {
         ) {
             enemyProjectiles.splice(i, 1);
         }
+
     }
+
 }
 
-// 19. CREATE GULAL SPLASH
+
+// 21. CREATE GULAL SPLASH
+
 function createGulalSplash(x, y, color) {
+
     const particleColor = color === "silver"
         ? "#C0C0C0"
         : "#FFD700";
 
     for (let i = 0; i < 15; i++) {
+
         const angle = Math.random() * Math.PI * 2;
         const speed = Math.random() * 3 + 1;
 
         splashParticles.push({
+
             x: x,
             y: y,
+
             vx: Math.cos(angle) * speed,
             vy: Math.sin(angle) * speed,
+
             radius: Math.random() * 3 + 2,
             alpha: 1,
             color: particleColor
+
         });
+
     }
+
 }
 
-// 20. UPDATE SPLASH PARTICLES
+
+// 22. UPDATE SPLASH PARTICLES
+
 function updateSplashParticles() {
+
     for (let i = splashParticles.length - 1; i >= 0; i--) {
+
         const particle = splashParticles[i];
 
         particle.x += particle.vx;
@@ -387,12 +560,18 @@ function updateSplashParticles() {
         if (particle.alpha <= 0) {
             splashParticles.splice(i, 1);
         }
+
     }
+
 }
 
-// 21. DRAW SPLASH PARTICLES
+
+// 23. DRAW SPLASH PARTICLES
+
 function drawSplashParticles() {
+
     for (const particle of splashParticles) {
+
         ctx.save();
 
         ctx.globalAlpha = particle.alpha;
@@ -401,6 +580,7 @@ function drawSplashParticles() {
         ctx.shadowBlur = 10;
 
         ctx.beginPath();
+
         ctx.arc(
             particle.x,
             particle.y,
@@ -410,17 +590,25 @@ function drawSplashParticles() {
         );
 
         ctx.fill();
+
         ctx.restore();
+
     }
+
 }
 
-// 22. MOVE ENEMIES
+
+// 24. MOVE ENEMIES
+
 function moveEnemies() {
+
     for (const enemy of enemies) {
+
         let dx = 0;
         let dy = 0;
 
         if (enemy.type === "chase") {
+
             dx = player.x - enemy.x;
             dy = player.y - enemy.y;
 
@@ -430,16 +618,21 @@ function moveEnemies() {
                 dx /= distance;
                 dy /= distance;
             }
+
         } else {
+
             enemy.randomTimer++;
 
             if (enemy.randomTimer > 60) {
+
                 enemy.direction = Math.random() * Math.PI * 2;
                 enemy.randomTimer = 0;
+
             }
 
             dx = Math.cos(enemy.direction);
             dy = Math.sin(enemy.direction);
+
         }
 
         enemy.x += dx * enemySpeed;
@@ -472,28 +665,40 @@ function moveEnemies() {
         );
 
         enemyThrowGulal(enemy);
+
     }
+
 }
 
-// 23. CHECK COLLISION
+
+// 25. CHECK COLLISION
+
 function checkCollision(object1, object2) {
+
     const distance = Math.hypot(
         object1.x - object2.x,
         object1.y - object2.y
     );
 
     return distance < object1.radius + object2.radius;
+
 }
 
-// 24. PLAYER PROJECTILE COLLISIONS
+
+// 26. PLAYER PROJECTILE COLLISIONS
+
 function checkPlayerProjectileCollisions() {
+
     for (let i = projectiles.length - 1; i >= 0; i--) {
+
         const projectile = projectiles[i];
 
         for (let j = enemies.length - 1; j >= 0; j--) {
+
             const enemy = enemies[j];
 
             if (checkCollision(projectile, enemy)) {
+
                 createGulalSplash(
                     projectile.x,
                     projectile.y,
@@ -501,11 +706,15 @@ function checkPlayerProjectileCollisions() {
                 );
 
                 if (projectile.color === "silver") {
+
                     enemy.health -= 10;
                     score += 10;
+
                 } else {
+
                     enemy.health -= 20;
                     score += 20;
+
                 }
 
                 projectiles.splice(i, 1);
@@ -515,17 +724,26 @@ function checkPlayerProjectileCollisions() {
                 }
 
                 break;
+
             }
+
         }
+
     }
+
 }
 
-// 25. ENEMY PROJECTILE COLLISIONS
+
+// 27. ENEMY PROJECTILE COLLISIONS
+
 function checkEnemyProjectileCollisions() {
+
     for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
+
         const projectile = enemyProjectiles[i];
 
         if (checkCollision(projectile, player)) {
+
             createGulalSplash(
                 projectile.x,
                 projectile.y,
@@ -541,12 +759,18 @@ function checkEnemyProjectileCollisions() {
             playerHealth = Math.max(0, playerHealth);
 
             enemyProjectiles.splice(i, 1);
+
         }
+
     }
+
 }
 
-// 26. DRAW CHARACTER
+
+// 28. DRAW CHARACTER
+
 function drawCharacter(character, isPlayer = false) {
+
     ctx.save();
 
     ctx.translate(character.x, character.y);
@@ -577,10 +801,13 @@ function drawCharacter(character, isPlayer = false) {
     ctx.lineCap = "round";
 
     ctx.beginPath();
+
     ctx.moveTo(-13, -6);
     ctx.lineTo(-21, 8);
+
     ctx.moveTo(13, -6);
     ctx.lineTo(21, 8);
+
     ctx.stroke();
 
     // Head
@@ -619,10 +846,14 @@ function drawCharacter(character, isPlayer = false) {
     ctx.fill();
 
     ctx.restore();
+
 }
 
-// 27. DRAW ENEMY HEALTH BAR
+
+// 29. DRAW ENEMY HEALTH BAR
+
 function drawEnemyHealthBar(enemy) {
+
     const barWidth = 40;
     const barHeight = 5;
 
@@ -630,20 +861,32 @@ function drawEnemyHealthBar(enemy) {
     const y = enemy.y - 38;
 
     ctx.fillStyle = "#444444";
-    ctx.fillRect(x, y, barWidth, barHeight);
+
+    ctx.fillRect(
+        x,
+        y,
+        barWidth,
+        barHeight
+    );
 
     ctx.fillStyle = "#4caf50";
+
     ctx.fillRect(
         x,
         y,
         barWidth * Math.max(0, enemy.health / 100),
         barHeight
     );
+
 }
 
-// 28. DRAW PLAYER PROJECTILES
+
+// 30. DRAW PLAYER PROJECTILES
+
 function drawProjectiles() {
+
     for (const p of projectiles) {
+
         const color = p.color === "silver"
             ? "#C0C0C0"
             : "#FFD700";
@@ -655,16 +898,30 @@ function drawProjectiles() {
         ctx.shadowBlur = 15;
 
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+
+        ctx.arc(
+            p.x,
+            p.y,
+            p.radius,
+            0,
+            Math.PI * 2
+        );
+
         ctx.fill();
 
         ctx.restore();
+
     }
+
 }
 
-// 29. DRAW ENEMY PROJECTILES
+
+// 31. DRAW ENEMY PROJECTILES
+
 function drawEnemyProjectiles() {
+
     for (const p of enemyProjectiles) {
+
         const color = p.color === "silver"
             ? "#C0C0C0"
             : "#FFD700";
@@ -676,19 +933,37 @@ function drawEnemyProjectiles() {
         ctx.shadowBlur = 15;
 
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+
+        ctx.arc(
+            p.x,
+            p.y,
+            p.radius,
+            0,
+            Math.PI * 2
+        );
+
         ctx.fill();
 
         ctx.restore();
+
     }
+
 }
 
-// 30. DRAW ARENA
+
+// 32. DRAW ARENA
 
 function drawArena() {
+
     // Arena background
     ctx.fillStyle = "#fff8e7";
-    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+    ctx.fillRect(
+        0,
+        0,
+        canvasWidth,
+        canvasHeight
+    );
 
     // Decorative background dots
     const colors = [
@@ -701,21 +976,44 @@ function drawArena() {
     let colorIndex = 0;
 
     for (let x = 30; x < canvasWidth; x += 60) {
+
         for (let y = 30; y < canvasHeight; y += 60) {
+
             ctx.fillStyle = colors[colorIndex % colors.length];
 
             ctx.beginPath();
-            ctx.arc(x, y, 4, 0, Math.PI * 2);
+
+            ctx.arc(
+                x,
+                y,
+                4,
+                0,
+                Math.PI * 2
+            );
+
             ctx.fill();
 
             colorIndex++;
+
         }
+
     }
 
     // Decorative Holi powder splashes in corners
     drawHoliSplash(45, 45, "#ff4081");
-    drawHoliSplash(canvasWidth - 45, 45, "#ffca28");
-    drawHoliSplash(45, canvasHeight - 45, "#66bb6a");
+
+    drawHoliSplash(
+        canvasWidth - 45,
+        45,
+        "#ffca28"
+    );
+
+    drawHoliSplash(
+        45,
+        canvasHeight - 45,
+        "#66bb6a"
+    );
+
     drawHoliSplash(
         canvasWidth - 45,
         canvasHeight - 45,
@@ -733,23 +1031,31 @@ function drawArena() {
     ctx.lineWidth = 6;
 
     for (let i = 0; i < borderColors.length; i++) {
+
         ctx.strokeStyle = borderColors[i];
+
         ctx.strokeRect(
             4 + i * 3,
             4 + i * 3,
             canvasWidth - 8 - i * 6,
             canvasHeight - 8 - i * 6
         );
+
     }
+
 }
 
-// Draw a decorative Holi powder splash
+
+// 33. DRAW DECORATIVE HOLI SPLASH
+
 function drawHoliSplash(x, y, color) {
+
     ctx.save();
 
     ctx.fillStyle = color;
 
     for (let i = 0; i < 12; i++) {
+
         const angle = (Math.PI * 2 / 12) * i;
         const distance = 15 + (i % 3) * 5;
 
@@ -759,6 +1065,7 @@ function drawHoliSplash(x, y, color) {
         ctx.globalAlpha = 0.55;
 
         ctx.beginPath();
+
         ctx.arc(
             particleX,
             particleY,
@@ -766,23 +1073,41 @@ function drawHoliSplash(x, y, color) {
             0,
             Math.PI * 2
         );
+
         ctx.fill();
+
     }
 
     // Central powder spot
     ctx.globalAlpha = 0.35;
 
     ctx.beginPath();
-    ctx.arc(x, y, 13, 0, Math.PI * 2);
+
+    ctx.arc(
+        x,
+        y,
+        13,
+        0,
+        Math.PI * 2
+    );
+
     ctx.fill();
 
     ctx.restore();
+
 }
 
 
-// 31. DRAW GAME
+// 34. DRAW GAME
+
 function drawGame() {
-    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+    ctx.clearRect(
+        0,
+        0,
+        canvasWidth,
+        canvasHeight
+    );
 
     drawArena();
 
@@ -790,53 +1115,88 @@ function drawGame() {
     drawEnemyProjectiles();
 
     for (const enemy of enemies) {
+
         drawEnemyHealthBar(enemy);
         drawCharacter(enemy);
+
     }
 
     drawCharacter(player, true);
 
     drawSplashParticles();
+
 }
 
-// 32. GAME STATUS
+
+// 35. CHECK GAME STATUS
+
 function checkGameStatus() {
+
     if (playerHealth <= 0) {
+
         playerHealth = 0;
+
         updateHUD();
+
         endGame("defeat");
+
         return true;
+
     }
 
     if (enemies.length === 0) {
+
         endGame("elimination");
+
         return true;
+
     }
 
     if (gameTime <= 0) {
+
         gameTime = 0;
+
         updateHUD();
+
         endGame("victory");
+
         return true;
+
     }
 
     return false;
+
 }
 
-// 33. END GAME SCREEN
+
+// 36. END GAME SCREEN
+
 function endGame(result) {
+
     gameRunning = false;
     gameOver = true;
 
     if (animationId !== null) {
+
         cancelAnimationFrame(animationId);
         animationId = null;
+
     }
+
+    // Disable pause after game ends
+    pauseButton.textContent = "GAME FINISHED";
+    pauseButton.disabled = true;
 
     drawGame();
 
     ctx.fillStyle = "rgba(0, 0, 0, 0.75)";
-    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+    ctx.fillRect(
+        0,
+        0,
+        canvasWidth,
+        canvasHeight
+    );
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -846,15 +1206,21 @@ function endGame(result) {
     let fontSize = 72;
 
     if (result === "defeat") {
+
         message = "GAME OVER!";
         messageColor = "#ff3333";
+
     } else if (result === "elimination") {
+
         message = "ALL OPPONENTS ELIMINATED!";
         messageColor = "#ffd700";
         fontSize = 38;
+
     } else {
+
         message = "YOU WIN!";
         messageColor = "#ffd700";
+
     }
 
     ctx.save();
@@ -862,6 +1228,7 @@ function endGame(result) {
     ctx.fillStyle = messageColor;
     ctx.shadowColor = messageColor;
     ctx.shadowBlur = 25;
+
     ctx.font = `bold ${fontSize}px Arial`;
 
     ctx.fillText(
@@ -888,29 +1255,43 @@ function endGame(result) {
         canvasWidth / 2,
         canvasHeight / 2 + 75
     );
+
 }
 
-// 34. UPDATE GAME TIMER
+
+// 37. UPDATE GAME TIMER
+
 function updateTimer(deltaTime) {
+
     timerAccumulator += deltaTime;
 
     while (timerAccumulator >= 1000 && gameTime > 0) {
+
         gameTime--;
         timerAccumulator -= 1000;
+
     }
 
     updateHUD();
+
 }
 
-// 35. MAIN GAME LOOP
+
+// 38. MAIN GAME LOOP
+
 function gameLoop(timestamp) {
+
     if (!gameRunning) return;
 
     if (lastFrameTime === 0) {
         lastFrameTime = timestamp;
     }
 
-    const deltaTime = Math.min(timestamp - lastFrameTime, 100);
+    const deltaTime = Math.min(
+        timestamp - lastFrameTime,
+        100
+    );
+
     lastFrameTime = timestamp;
 
     updateTimer(deltaTime);
@@ -935,10 +1316,20 @@ function gameLoop(timestamp) {
     drawGame();
 
     animationId = requestAnimationFrame(gameLoop);
+
 }
+
 
 // ==========================================
 // GAME INITIALIZATION
 // ==========================================
+
+// Show landing screen when the page loads
+landingScreen.hidden = false;
+gameScreen.hidden = true;
+
+// Prepare the game without starting it
+gameRunning = false;
+gameOver = false;
 
 resetGame();
