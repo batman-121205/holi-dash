@@ -5,9 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>HOLI DASH</title>
-
     <link rel="stylesheet" href="holi_dash.css">
 </head>
 
@@ -15,72 +13,126 @@
 
     <div class="game-container">
 
-        <header>
-            <h1>HOLI DASH</h1>
-            <p>The Ultimate Colour Battle!</p>
-        </header>
+        <!-- LANDING SCREEN -->
+        <section id="landingScreen" class="landing-screen">
 
-        <!-- Game information -->
-        <section class="game-info">
+            <header>
+                <h1>HOLI DASH</h1>
+                <p>The Ultimate Colour Battle!</p>
+            </header>
 
-            <div class="info-box">
-                <h3>TIME LEFT</h3>
-                <p id="timer">90</p>
+            <!-- Opponent Selection -->
+            <section class="opponent-selection">
+
+                <label for="opponentSelect">
+                    CHOOSE NUMBER OF OPPONENTS
+                </label>
+
+                <select id="opponentSelect">
+                    <option value="1">1 Opponent</option>
+                    <option value="2">2 Opponents</option>
+                    <option value="3" selected>3 Opponents</option>
+                    <option value="4">4 Opponents</option>
+                    <option value="5">5 Opponents</option>
+                    <option value="6">6 Opponents</option>
+                </select>
+
+            </section>
+
+            <!-- Instructions -->
+            <section class="instructions">
+
+                <h3>HOW TO PLAY</h3>
+
+                <p><strong>W A S D / Arrow Keys:</strong>
+                    Move and face direction</p>
+
+                <p><strong>L:</strong> Throw Silver Gulal</p>
+
+                <p><strong>P:</strong> Throw Golden Gulal</p>
+
+                <p><strong>OBJECTIVE:</strong>
+                    Survive for 90 seconds or eliminate all opponents!</p>
+
+            </section>
+
+            <!-- Start Button -->
+            <div class="landing-actions">
+                <button id="startButton" class="start-button">
+                    START GAME
+                </button>
             </div>
 
-            <div class="info-box">
-                <h3>SCORE</h3>
-                <p id="score">0</p>
-            </div>
-
-            <div class="info-box">
-                <h3>OPPONENTS</h3>
-                <p id="opponents">3</p>
-            </div>
+            <footer>
+                <p>Celebrate Holi. Dodge. Throw. Survive!</p>
+            </footer>
 
         </section>
 
-        <!-- Player health -->
-        <section class="health-section">
-            <h3>YOUR HEALTH</h3>
 
-            <div class="health-background">
-                <div id="healthBar"></div>
-            </div>
+        <!-- GAMEPLAY SCREEN -->
+        <section id="gameScreen" class="game-screen" hidden>
 
-            <p id="healthText">100%</p>
+            <!-- Game Information -->
+            <section class="game-info">
+
+                <div class="info-box">
+                    <h3>TIME LEFT</h3>
+                    <p id="timer">90</p>
+                </div>
+
+                <div class="info-box">
+                    <h3>SCORE</h3>
+                    <p id="score">0</p>
+                </div>
+
+                <div class="info-box">
+                    <h3>OPPONENTS</h3>
+                    <p id="opponents">3</p>
+                </div>
+
+            </section>
+
+
+            <!-- Player Health -->
+            <section class="health-section">
+
+                <div class="health-heading">
+                    <h3>YOUR HEALTH</h3>
+                    <p id="healthText">100%</p>
+                </div>
+
+                <div class="health-background">
+                    <div id="healthBar"></div>
+                </div>
+
+            </section>
+
+
+            <!-- Game Arena -->
+            <main class="arena-wrapper">
+
+                <canvas id="gameCanvas" width="900" height="550">
+                    Your browser does not support HTML Canvas.
+                </canvas>
+
+            </main>
+
+
+            <!-- Pause and Reset Buttons -->
+            <section class="game-controls">
+
+                <button id="pauseButton" class="pause-button">
+                    Ⅱ PAUSE GAME
+                </button>
+
+                <button id="restartButton" class="reset-button">
+                    ↻ RESET GAME
+                </button>
+
+            </section>
+
         </section>
-
-        <!-- Game arena -->
-        <main>
-            <canvas id="gameCanvas" width="900" height="550">
-                Your browser does not support HTML Canvas.
-            </canvas>
-        </main>
-
-        <!-- Game buttons -->
-        <section class="game-controls">
-
-            <button id="startButton">START GAME</button>
-
-            <button id="restartButton">RESTART</button>
-
-        </section>
-
-        <!-- Instructions -->
-        <section class="instructions">
-
-            <h3>HOW TO PLAY</h3>
-
-            <p>W A S D / Arrow Keys : Move and Face Direction</p>
-            <p>L : Throw Silver Gulal</p>
-            <p>P : Throw Golden Gulal</p>
-
-        </section>
-
-        <footer>
-            <p>Celebrate Holi. Dodge. Throw. Survive!</p>
-        </footer>
 
     </div>
 
